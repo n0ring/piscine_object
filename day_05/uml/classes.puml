@@ -1,0 +1,81 @@
+@startuml
+title Train yourself - class diagram
+skinparam classAttributeIconSize 0
+
+class Network {
+  - m_nodeIndices
+  - m_connections
+  - m_rails
+  + addNode(name)
+  + addRail(from, to, length, speedLimit)
+  + findNode(name)
+  + getRails(node)
+}
+class Rail {
+  + first
+  + second
+  + length
+  + speedLimit
+}
+class Train {
+  + id
+  + name
+  + acceleration
+  + braking
+  + from
+  + to
+  + departure
+  + stop
+}
+class Motion {
+  - m_speed
+  - m_accelerationEnd
+  - m_brakingStart
+  + duration()
+  + position(elapsed)
+  + state(elapsed)
+}
+interface IRouteStrategy {
+  + findRoute(network, train, stations)
+}
+class FastestRoute
+class Simulation <<Facade>> {
+  - m_tracks
+  - m_random
+  + attach(observer)
+  + run(trains)
+  - dispatch(journeys, now)
+}
+class Journey {
+  - route
+  - leg
+  - node
+  - ready
+  - arriveAt
+}
+interface ITravelObserver {
+  + update(train, sample)
+  + finish(train, elapsed)
+}
+class ResultWriter {
+  - m_samples
+  + update(train, sample)
+  + finish(train, elapsed)
+}
+class TravelSample
+
+Network "1" *-- "*" Rail
+Motion ..> Rail
+Motion ..> Train
+FastestRoute ..|> IRouteStrategy
+FastestRoute ..> Motion
+Simulation --> Network
+Simulation --> IRouteStrategy : Strategy
+Simulation --> "0..*" ITravelObserver : Observer
+Simulation ..> Journey : creates
+Journey --> Train
+Simulation ..> Motion
+ResultWriter ..|> ITravelObserver
+ResultWriter --> Network
+ResultWriter "1" *-- "*" TravelSample
+@enduml

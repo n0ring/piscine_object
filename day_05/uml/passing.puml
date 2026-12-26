@@ -1,0 +1,28 @@
+@startuml
+title Train yourself - overtaking and opposing traffic
+actor CLI
+participant Simulation
+participant FastestRoute
+participant Motion
+participant ResultWriter
+
+CLI -> Simulation: run(trains)
+loop Each train
+  Simulation -> FastestRoute: findRoute(network, train, stations)
+  FastestRoute -> Motion: duration() for edge costs
+  FastestRoute --> Simulation: route
+end
+Simulation -> Simulation: dispatch Slow onto track 1
+Simulation -> ResultWriter: update(Slow, Speed up)
+Simulation -> Motion: estimate Fast's exit time
+Simulation -> Simulation: admit Fast on track 2\n(same direction, earlier exit)
+Simulation -> ResultWriter: update(Fast, Overtake)
+Simulation -> Simulation: hold Reverse at its node\nwhile either track is occupied
+Simulation -> ResultWriter: update(Reverse, Waiting for rail, O)
+Simulation -> Simulation: Fast exits; release track 2
+Simulation -> ResultWriter: finish(Fast, elapsed)
+Simulation -> Simulation: Slow exits; release track 1
+Simulation -> ResultWriter: finish(Slow, elapsed)
+Simulation -> Simulation: dispatch Reverse
+Simulation -> ResultWriter: update(Reverse, Speed up)
+@enduml
